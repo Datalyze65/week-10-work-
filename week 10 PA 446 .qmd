@@ -1,0 +1,82 @@
+---
+title: "pa 446 WEEK 10"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+iris = iris
+library(ggplot2)
+library(shiny)
+library(bslib)
+library(tidyverse)
+library(DT)
+
+ui <- fluidPage(
+  textInput("name", "What is your name?"),
+  textOutput("Dean"),
+  titlePanel("Number of rows to demonstate in the table"),
+  textInput("number", "Enter Number of Rows"),
+  
+
+  selectInput("xaxis", "Select X-Axis", 
+              choices = c("Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width", "Species")),
+  selectInput("yaxis", "Select Y-Axis", 
+              choices = c("Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width", "Species")),
+  
+ 
+  plotOutput("plot"),
+  DTOutput("table")
+)
+
+server <- function(input, output, session) {
+  
+
+  output$Dean <- renderText({
+    paste("Welcome", input$name)
+  })
+  
+
+  dataset_filtered <- reactive({
+    n <- suppressWarnings(as.numeric(input$number))
+    if (is.na(n) || n <= 0) {
+      n <- 5  
+    }
+    head(iris, n)
+  })
+  
+ #=
+  output$plot <- renderPlot({
+    ggplot(dataset_filtered(), aes_string(x = input$xaxis, y = input$yaxis, color = "Species")) +
+      geom_point(size = 3) +
+      theme_minimal() +
+      labs(title = "Iris scatterplot Visualization",
+           x = input$xaxis,
+           y = input$yaxis)
+  })
+  
+  output$table <- renderDT({
+    datatable(dataset_filtered(), options = list(pageLength = 5))
+  })
+}
+
+shinyApp(ui = ui, server = server)
+
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
